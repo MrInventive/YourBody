@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Body</title>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 20px; }
+  #angle { font-size: 72px; margin: 10px; }
+  button { font-size: 20px; padding: 12px 24px; }
+</style>
+</head>
+<body>
+<h1>Your Body</h1>
+<div id="angle">--</div>
+<p id="state">Press Start</p>
+<p>Raise your phone to at least <b id="goalText">60</b>&deg;</p>
+<input id="goal" type="range" min="30" max="85" value="60">
+<p><button id="start">Start</button></p>
+
+<script>
+const $ = id => document.getElementById(id);
+let tilt = null, jitter = 0, last = null, lowSince = null, lastBuzz = 0;
+
+$('goal').oninput = e => $('goalText').textContent = e.target.value;
+
+$('start').onclick = async () => {
+  // iPhones require permission, asked from a button press
+  for (const E of [window.DeviceOrientationEvent, window.DeviceMotionEvent]) {
+    if (E && E.requestPermission && await E.requestPermission() !== 'granted') {
+      $('state').textContent = 'Sensor permission was refused';
+      return;
+    }
+  }
+  addEventListener('deviceorientation', e => tilt = e.beta);   // 0 = flat, 90 = upright
+  addEventListener('devicemotion', e => {
+    const a = e.accelerationIncludingGravity;
+    if (!a || a.x === null) return;
+    if (last) {
+      const change = Math.hypot(a.x - last.x, a.y - last.y, a.z - last.z);
+      jitter = jitter * 0.95 + change * 0.05;                  // smoothed shakiness
+    }
+    last = { x: a.x, y: a.y, z: a.z };
+  });
+  if (navigator.vibrate) navigator.vibrate(100);
+  $('start').disabled = true;
+  setInterval(check, 200);
+};
+
+function check() {
+  if (tilt === null) { $('state').textContent = 'No sensor reading yet'; return; }
+  const now = Date.now(), goal = Number($('goal').value);
+  $('angle').textContent = Math.round(tilt) + '°';
+
+  // First guesses: tune these numbers on your own phone
+  const still = jitter < 0.08;
+  let state;
+  if (still && (Math.abs(tilt) < 8 || Math.abs(tilt) > 172)) state = 'On the table';
+  else if (tilt < 0 || tilt > 100) state = 'Put away or turned over';
+  else state = tilt >= goal ? 'In hand: good angle' : 'In hand: lift your phone';
+  $('state').textContent = state;
+
+  if (state !== 'In hand: lift your phone') { lowSince = null; return; }
+  lowSince = lowSince || now;
+  // Wait 3 seconds before buzzing, then at most every 5 seconds
+  if (now - lowSince > 3000 && now - lastBuzz > 5000) {
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    lastBuzz = now;
+  }
+}
+</script>
+</body>
+</html>
