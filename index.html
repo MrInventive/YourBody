@@ -96,6 +96,9 @@
   :fullscreen #support, :fullscreen #aboutBox { display: none !important; }
   :fullscreen body { overflow: auto; }
 
+  #license { max-width: 1100px; margin: 10px auto 4px; text-align: center; opacity: .75; }
+  :fullscreen #license { display: none; }
+
   /* one font, one size, everywhere */
   body, body * { font-family: "Share Tech Mono", ui-monospace, monospace !important; font-size: 16px !important;
                  font-weight: 400 !important; text-transform: uppercase; }
@@ -137,6 +140,7 @@
   </div>
   <section id="corner" class="card"><p id="totals"></p></section>
 </main>
+<footer id="license">&copy; 2026 MrInventive. Licensed under the MIT License.</footer>
 <div id="popup" role="alert" hidden><p>Your face is too close to the screen</p><p id="far"></p><button id="ok">OK</button></div>
 <div id="settings" hidden>
 <h3>Panel sizes</h3>
@@ -152,6 +156,9 @@
 <label>Spine opacity<input type="range" data-k="spine" min="0" max="100" value="35"></label>
 <h3>Tabs</h3>
 <label>Tab opacity<input type="range" data-k="tabs" min="20" max="100" value="100"></label>
+<h3>Buzz check</h3>
+<p><button id="testBuzz">Test buzz</button></p>
+<p id="buzzInfo"></p>
 <h3>Your data</h3>
 <p>Kept on this device. Export to move it to another one.</p>
 <p><button id="exp">Export file</button> <button id="mail">Email it</button> <button id="imp">Import file</button></p>
@@ -239,6 +246,7 @@ async function snap() {
 }
 
 $('start').onclick = async () => {
+  wake();
   $('start').hidden = true;
   const buzzed = navigator.vibrate ? navigator.vibrate(400) : false;
   if (!buzzed) $('shoulders').textContent = 'No vibration here';
@@ -402,9 +410,20 @@ db.then(d => {
   r.onsuccess = () => { rows = r.result.concat(rows.filter(x => !r.result.some(y => y.t === x.t))); report(); };
 });
 
+// Vibrate when the browser allows it, otherwise play a short beep (iPhones cannot vibrate from a web page)
+let audio = null;
+const wake = () => { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {} };
+function beep() {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.value = 660; g.gain.value = .2; o.connect(g); g.connect(audio.destination);
+  o.start(); o.stop(audio.currentTime + .25);
+}
 function buzz(pattern) {
-  if (navigator.vibrate) navigator.vibrate(pattern);
+  const ok = navigator.vibrate ? navigator.vibrate(pattern) : false;
+  if (!ok) beep();
   buzzes++;
+  return ok;
 }
 
 setInterval(() => {                             // once a second
@@ -568,7 +587,10 @@ knobs.forEach(k => k.oninput = apply);
 $('aboutBtn').onclick = () => { $('aboutBox').hidden = !$('aboutBox').hidden; $('aboutBtn').setAttribute('aria-expanded', !$('aboutBox').hidden); };
 $('full').onclick = () => document.fullscreenElement ? document.exitFullscreen()
   : (document.documentElement.requestFullscreen || (() => $('full').title = 'Not supported here')).call(document.documentElement);
-$('gear').onclick = () => { if ($('settings').hidden) $('settings').hidden = false; else $('close').click(); };
+const info = () => $('buzzInfo').textContent = 'Vibration: ' + (navigator.vibrate ? 'browser says yes' : 'not available, beeps instead') +
+  ' | Tilt sensor: ' + (tilt === null ? 'no reading (press Start, allow motion)' : Math.round(tilt) + ' deg');
+$('testBuzz').onclick = () => { wake(); const ok = buzz(400); info(); $('buzzInfo').textContent += ok ? ' | Sent. No shake? Check phone vibration, silent and battery saver settings.' : ' | Vibration blocked, played a beep.'; };
+$('gear').onclick = () => { if ($('settings').hidden) { $('settings').hidden = false; info(); } else $('close').click(); };
 $('save').onclick = () => {
   try {
     localStorage.setItem('layout', JSON.stringify(Object.fromEntries(knobs.map(k => [k.dataset.k, k.value]))));
