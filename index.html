@@ -45,6 +45,7 @@
   .tab { flex: 1; padding: 10px 0 !important; border-radius: 18px 18px 0 0 !important; filter: brightness(.65); }
   .tab.on { filter: none; }
   .sheet { flex: 1; min-height: 0; overflow: auto; padding: 8px 12px; background: var(--panel); border-radius: 0 0 26px 26px; }
+  .key { margin: 6px 0 0; }
   .sheet[hidden] { display: none; }
   #chart { width: 100%; }
   #report { margin: 0 !important; }
@@ -84,6 +85,17 @@
     #ctl { grid-row: 2 / 5; grid-column: 3; align-self: end; height: var(--ctl); box-sizing: border-box; }
   }
 
+  #support { display: flex; gap: 10px; justify-content: center; max-width: 1100px; margin: 0 auto 8px; }
+  .link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: #b9d99f; color: #000 !important; text-decoration: none; text-shadow: none; }
+  .mail { color: #6fdc6f !important; text-decoration: underline; text-transform: none !important; word-break: break-all; }
+  .link img { border-radius: 6px; background: #fff; }
+  button.link { border: 0; font: inherit; cursor: pointer; }
+  #aboutBox { max-width: 700px; margin: 0 auto 8px; padding: 12px 16px; border-radius: 22px; background: rgba(0,0,0,.6); text-align: left; text-transform: none; }
+  #aboutBox[hidden] { display: none; }
+  #aboutBox p { margin: 0; text-transform: none; }
+  :fullscreen #support, :fullscreen #aboutBox { display: none !important; }
+  :fullscreen body { overflow: auto; }
+
   /* one font, one size, everywhere */
   body, body * { font-family: "Share Tech Mono", ui-monospace, monospace !important; font-size: 16px !important;
                  font-weight: 400 !important; text-transform: uppercase; }
@@ -92,9 +104,16 @@
 </style>
 </head>
 <body>
+<div id="support">
+  <a class="link" href="https://ko-fi.com/inventing" target="_blank" rel="noopener"><img src="data:image/png;base64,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" alt="" width="24" height="24"> Ko-fi</a>
+  <a class="link" href="https://buymeacoffee.com/inventing223" target="_blank" rel="noopener"><img src="data:image/png;base64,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" alt="" width="24" height="24"> Buy Me a Coffee</a>
+  <button class="link" id="aboutBtn" aria-expanded="false">About</button>
+</div>
+<div id="aboutBox" hidden><p>About me: My name is Jackie Collins. I'm an inventor who loves keeping people up to date and in good health. I use modern tech to solve problems that we all face daily. Instead of giving you unreasonable prices, all main features within the things I build are absolutely free. For custom orders and unique needs there is a cost. I hope you enjoy my app and it helps you achieve good health and less stress. If you are interested in donating, please email me at <a class="mail" href="mailto:inventingsomethingjdc@gmail.com">inventingsomethingjdc@gmail.com</a></p></div>
 <main>
   <div id="startbox"><button id="start" class="round">Start</button></div>
   <nav>
+    <button id="full" class="round" aria-label="Full screen" title="Full screen">&#9974;</button>
     <button id="gear" class="round" aria-label="Settings" title="Settings">&#9881;</button>
     <button id="measure" class="round" disabled aria-label="Measure distances" title="Measure distances">&#8596;</button>
   </nav>
@@ -109,10 +128,12 @@
   </section>
   <div id="shoulders">Shoulders --</div>
   <div id="stack">
-    <div class="tabs"><button class="tab on" data-p="0">Chart</button><button class="tab" data-p="1">Report</button><button class="tab" data-p="2">Key</button></div>
-    <section class="sheet"><canvas id="chart" width="720" height="440"></canvas></section>
+    <div class="tabs"><button class="tab on" data-p="0">Chart</button><button class="tab" data-p="1">Report</button></div>
+    <section class="sheet"><canvas id="chart" width="720" height="440"></canvas>
+      <p class="key">&#9135; Tilt &nbsp; &#8943; Good share<br><span style="color:#8dff8d">Improving</span> / <span style="color:#ff8a8a">Worsening</span></p></section>
     <section class="sheet" hidden><div id="report">Your report shows here</div></section>
-    <section class="sheet" hidden><p>&#9135; Tilt<br>&#8943; Good share<br><span style="color:#8dff8d">Improving</span><br><span style="color:#ff8a8a">Worsening</span></p></section>
+    
+    
   </div>
   <section id="corner" class="card"><p id="totals"></p></section>
 </main>
@@ -131,6 +152,12 @@
 <label>Spine opacity<input type="range" data-k="spine" min="0" max="100" value="35"></label>
 <h3>Tabs</h3>
 <label>Tab opacity<input type="range" data-k="tabs" min="20" max="100" value="100"></label>
+<h3>Your data</h3>
+<p>Kept on this device. Export to move it to another one.</p>
+<p><button id="exp">Export file</button> <button id="mail">Email it</button> <button id="imp">Import file</button></p>
+<p><button id="pick">Choose backup folder</button> <button id="fromFolder">Load from folder</button></p>
+<p id="dataMsg"></p>
+<input type="file" id="file" accept=".json,application/json" hidden>
 <p><button id="save">Save</button> <button id="reset">Reset</button> <button id="close">Close</button></p>
 </div>
 <video id="cam" playsinline muted hidden></video>
@@ -538,6 +565,9 @@ function restore() {
   apply();
 }
 knobs.forEach(k => k.oninput = apply);
+$('aboutBtn').onclick = () => { $('aboutBox').hidden = !$('aboutBox').hidden; $('aboutBtn').setAttribute('aria-expanded', !$('aboutBox').hidden); };
+$('full').onclick = () => document.fullscreenElement ? document.exitFullscreen()
+  : (document.documentElement.requestFullscreen || (() => $('full').title = 'Not supported here')).call(document.documentElement);
 $('gear').onclick = () => { if ($('settings').hidden) $('settings').hidden = false; else $('close').click(); };
 $('save').onclick = () => {
   try {
@@ -549,6 +579,71 @@ $('save').onclick = () => {
 $('reset').onclick = () => { knobs.forEach(k => k.value = k.defaultValue); apply(); };
 $('close').onclick = () => { $('settings').hidden = true; restore(); };
 restore();
+
+// Data: export, import, email, and an optional backup folder (where the browser allows it)
+const KEYS = ['base', 'goal', 'layout', 'marks', 'log'];
+const say = t => $('dataMsg').textContent = t;
+async function bundle() {
+  const d = await db, local = {};
+  KEYS.forEach(k => { try { const v = localStorage.getItem(k); if (v !== null) local[k] = v; } catch (e) {} });
+  const minutes = await new Promise(ok => { const r = d.transaction('minutes').objectStore('minutes').getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => ok([]); });
+  return new Blob([JSON.stringify({ app: 'your-body', v: 1, saved: Date.now(), local, minutes })], { type: 'application/json' });
+}
+const fileName = () => 'your-body-' + new Date().toISOString().slice(0, 10) + '.json';
+async function importBlob(text) {
+  const data = JSON.parse(text);
+  if (data.app !== 'your-body') throw new Error('Not a Your Body file');
+  const d = await db;
+  await new Promise((ok, no) => { const tx = d.transaction('minutes', 'readwrite'), st = tx.objectStore('minutes');
+    data.minutes.forEach(m => st.put(m)); tx.oncomplete = ok; tx.onerror = () => no(tx.error); });
+  Object.entries(data.local).forEach(([k, v]) => { if (KEYS.includes(k)) try { localStorage.setItem(k, v); } catch (e) {} });
+  say('Imported ' + data.minutes.length + ' minutes. Reloading...');
+  setTimeout(() => location.reload(), 900);
+}
+const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$('exp').onclick = async () => { download(await bundle(), fileName()); say('File saved to your downloads.'); };
+$('mail').onclick = async () => {
+  const blob = await bundle(), file = new File([blob], fileName(), { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: 'Your Body data', text: 'My Your Body data' }); say('Shared.'); } catch (e) { say('Sharing cancelled.'); }
+  } else {
+    download(blob, file.name);
+    location.href = 'mailto:?subject=' + encodeURIComponent('Your Body data') + '&body=' + encodeURIComponent('Attach the file ' + file.name + ' from your downloads.');
+    say('Attach the downloaded file to the email.');
+  }
+};
+$('imp').onclick = () => $('file').click();
+$('file').onchange = async () => { try { await importBlob(await $('file').files[0].text()); } catch (e) { say('Could not import: ' + e.message); } $('file').value = ''; };
+
+// Backup folder: Chrome on a computer or Android supports it; others use Export
+let folder = null;
+const idb = (mode, f) => db.then(d => new Promise(ok => { const t = d.transaction('minutes', mode); f(t); t.oncomplete = ok; }));
+const handles = new Promise((ok, no) => { const r = indexedDB.open('yourbody-folder', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => ok(r.result); r.onerror = () => no(); });
+const hput = h => handles.then(d => d.transaction('h', 'readwrite').objectStore('h').put(h, 'dir'));
+const hget = () => handles.then(d => new Promise(ok => { const r = d.transaction('h').objectStore('h').get('dir'); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); })).catch(() => null);
+async function backup(ask) {
+  if (!folder) folder = await hget();
+  if (!folder) return false;
+  if (await folder.queryPermission({ mode: 'readwrite' }) !== 'granted' && !(ask && await folder.requestPermission({ mode: 'readwrite' }) === 'granted')) return false;
+  const w = await (await folder.getFileHandle('your-body-data.json', { create: true })).createWritable();
+  await w.write(await bundle()); await w.close(); return true;
+}
+$('pick').onclick = async () => {
+  if (!window.showDirectoryPicker) { say('This browser cannot pick a folder. Use Export file.'); return; }
+  try { folder = await showDirectoryPicker({ mode: 'readwrite' }); await hput(folder); say(await backup(true) ? 'Backing up to ' + folder.name + ' every few minutes.' : 'No permission.'); } catch (e) { say('No folder chosen.'); }
+};
+$('fromFolder').onclick = async () => {
+  try {
+    folder = folder || await hget();
+    if (!folder) { say('Choose a backup folder first.'); return; }
+    if (await folder.requestPermission({ mode: 'read' }) !== 'granted') { say('No permission.'); return; }
+    await importBlob(await (await (await folder.getFileHandle('your-body-data.json')).getFile()).text());
+  } catch (e) { say('Nothing found in that folder.'); }
+};
+setInterval(() => backup(false).catch(() => {}), 5 * 60000);
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
 </html>
